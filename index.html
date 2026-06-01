@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>Analog Saat</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    font-family: sans-serif;
+  }
+  canvas {
+    border-radius: 50%;
+    box-shadow: 0 0 60px rgba(100, 150, 255, 0.3);
+  }
+  #digital {
+    color: #fff;
+    font-size: 2rem;
+    letter-spacing: 0.15em;
+    margin-top: 24px;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<canvas id="clock" width="400" height="400"></canvas>
+<div id="digital">00:00:00</div>
+
+<script>
+const canvas = document.getElementById('clock');
+const ctx = canvas.getContext('2d');
+const cx = 200, cy = 200, r = 180;
+
+function draw() {
+  const now = new Date();
+  const h = now.getHours() % 12;
+  const m = now.getMinutes();
+  const s = now.getSeconds();
+  const ms = now.getMilliseconds();
+
+  ctx.clearRect(0, 0, 400, 400);
+
+  // Arxa fon
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  const grad = ctx.createRadialGradient(cx, cy - 40, 20, cx, cy, r);
+  grad.addColorStop(0, '#2a2a4a');
+  grad.addColorStop(1, '#0f0f1e');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Çərçivə
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.strokeStyle = '#5566aa';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // Tick xətlər
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * 2 * Math.PI - Math.PI / 2;
+    const isHour = i % 5 === 0;
+    const outer = r - 8;
+    const inner = isHour ? r - 26 : r - 16;
+    ctx.beginPath();
+    ctx.moveTo(cx + outer * Math.cos(angle), cy + outer * Math.sin(angle));
+    ctx.lineTo(cx + inner * Math.cos(angle), cy + inner * Math.sin(angle));
+    ctx.strokeStyle = isHour ? '#aabbff' : '#445588';
+    ctx.lineWidth = isHour ? 3 : 1;
+    ctx.stroke();
+  }
+
+  // Rəqəmlər
+  ctx.fillStyle = '#ccd6ff';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 1; i <= 12; i++) {
+    const angle = (i / 12) * 2 * Math.PI - Math.PI / 2;
+    const nr = r - 44;
+    ctx.fillText(i, cx + nr * Math.cos(angle), cy + nr * Math.sin(angle));
+  }
+
+  // Saat əqrəbi
+  const hAngle = ((h + m / 60 + s / 3600) / 12) * 2 * Math.PI - Math.PI / 2;
+  drawHand(hAngle, r * 0.5, 7, '#ffffff');
+
+  // Dəqiqə əqrəbi
+  const mAngle = ((m + s / 60) / 60) * 2 * Math.PI - Math.PI / 2;
+  drawHand(mAngle, r * 0.7, 5, '#aabbff');
+
+  // Saniyə əqrəbi
+  const sAngle = ((s + ms / 1000) / 60) * 2 * Math.PI - Math.PI / 2;
+  drawHand(sAngle, r * 0.82, 2, '#ff6644');
+
+  // Saniyə əqrəbinin arxası
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx - 30 * Math.cos(sAngle), cy - 30 * Math.sin(sAngle));
+  ctx.strokeStyle = '#ff6644';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Mərkəz nöqtə
+  ctx.beginPath();
+  ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4, 0, 2 * Math.PI);
+  ctx.fillStyle = '#ff6644';
+  ctx.fill();
+
+  // Rəqəmsal saat
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(m).padStart(2, '0');
+  const ss = String(s).padStart(2, '0');
+  document.getElementById('digital').textContent = `${hh}:${mm}:${ss}`;
+
+  requestAnimationFrame(draw);
+}
+
+function drawHand(angle, length, width, color) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + length * Math.cos(angle), cy + length * Math.sin(angle));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+}
+
+draw();
+</script>
+</body>
+</html>
